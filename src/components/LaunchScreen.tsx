@@ -3,7 +3,7 @@ import { Animated, Image, StyleSheet, Text, View } from 'react-native';
 
 // Same image and width as the native splash in app.json, so the icon doesn't jump.
 const SPLASH_IMAGE = require('../../assets/splash-icon.png');
-const FOX_MARK = require('../../assets/brand/fox-games-mark.png');
+const FOX_MARK = require('../../assets/brand/quiet-fox-mark.png');
 const SPLASH_WIDTH = 240;
 const MIN_VISIBLE_MS = 1500;
 const FADE_MS = 350;
@@ -65,8 +65,8 @@ export function LaunchScreen({
         <View style={styles.brandRow}>
           <Image source={FOX_MARK} style={styles.fox} />
           <Text style={[styles.brandName, brandFont ? { fontFamily: brandFont } : null]}>
+            <Text style={{ color: titleColor }}>Quiet </Text>
             <Text style={styles.brandFox}>Fox</Text>
-            <Text style={{ color: titleColor }}> Games</Text>
           </Text>
         </View>
       </View>

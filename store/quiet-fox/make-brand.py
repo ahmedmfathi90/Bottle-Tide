@@ -65,16 +65,16 @@ def horizontal(bg, fg, h=400):
     tmp = ImageDraw.Draw(Image.new('RGB', (10, 10)))
     f1 = ImageFont.truetype(BALOO, int(h * 0.34))
     f2 = ImageFont.truetype(BALOO, int(h * 0.34))
-    w1 = text_w(tmp, 'Fox', f1)
-    w2 = text_w(tmp, ' Games', f2)
+    w1 = text_w(tmp, 'Quiet ', f1)
+    w2 = text_w(tmp, 'Fox', f2)
     pad = int(h * 0.18)
     w = pad + mark.width + int(h * 0.08) + w1 + w2 + pad
     im = Image.new('RGBA', (w, h), bg)
     im.paste(mark, (pad, (h - mark.height) // 2), mark)
     d = ImageDraw.Draw(im)
     x = pad + mark.width + int(h * 0.08)
-    d.text((x, h // 2 + int(h * 0.04)), 'Fox', font=f1, fill=ORANGE, anchor='lm')
-    d.text((x + w1, h // 2 + int(h * 0.04)), ' Games', font=f2, fill=fg, anchor='lm')
+    d.text((x, h // 2 + int(h * 0.04)), 'Quiet ', font=f1, fill=fg, anchor='lm')
+    d.text((x + w1, h // 2 + int(h * 0.04)), 'Fox', font=f2, fill=ORANGE, anchor='lm')
     return im
 
 
@@ -84,11 +84,11 @@ def stacked(bg, fg, size=1024):
     im.paste(mark, ((size - mark.width) // 2, int(size * 0.14)), mark)
     d = ImageDraw.Draw(im)
     f = ImageFont.truetype(BALOO, int(size * 0.13))
-    tw = text_w(d, 'Fox Games', f)
+    tw = text_w(d, 'Quiet Fox', f)
     x = (size - tw) // 2
     y = int(size * 0.76)
-    d.text((x, y), 'Fox', font=f, fill=ORANGE, anchor='ls')
-    d.text((x + text_w(d, 'Fox ', f), y), 'Games', font=f, fill=fg, anchor='ls')
+    d.text((x, y), 'Quiet', font=f, fill=fg, anchor='ls')
+    d.text((x + text_w(d, 'Quiet ', f), y), 'Fox', font=f, fill=ORANGE, anchor='ls')
     return im
 
 
@@ -124,13 +124,13 @@ def header():
 
 
 if __name__ == '__main__':
-    fox(1024).save(f'{OUT}/fox-games-mark.png')
-    horizontal(CREAM, INK).save(f'{OUT}/fox-games-logo-light.png')
-    horizontal(NAVY, CREAM).save(f'{OUT}/fox-games-logo-dark.png')
-    horizontal((0, 0, 0, 0), INK).save(f'{OUT}/fox-games-logo-transparent.png')
-    stacked(CREAM, INK).save(f'{OUT}/fox-games-logo-square.png')
-    play_icon().save(f'{OUT}/fox-games-play-icon-512.png')
-    header().save(f'{OUT}/fox-games-play-header-4096x2304.png')
+    fox(1024).save(f'{OUT}/quiet-fox-mark.png')
+    horizontal(CREAM, INK).save(f'{OUT}/quiet-fox-logo-light.png')
+    horizontal(NAVY, CREAM).save(f'{OUT}/quiet-fox-logo-dark.png')
+    horizontal((0, 0, 0, 0), INK).save(f'{OUT}/quiet-fox-logo-transparent.png')
+    stacked(CREAM, INK).save(f'{OUT}/quiet-fox-logo-square.png')
+    play_icon().save(f'{OUT}/quiet-fox-play-icon-512.png')
+    header().save(f'{OUT}/quiet-fox-play-header-4096x2304.png')
 
     # Preview board
     board = Image.new('RGB', (1600, 1300), (236, 238, 244))
