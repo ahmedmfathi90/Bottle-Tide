@@ -238,9 +238,8 @@ export default function MainGameScreen() {
         if (index !== expectedIdx) return;
       }
 
-      // Tapped the dashed bonus bottle placeholder
+      // Dashed bonus bottle placeholder can only be activated from the bottom bonus button
       if (index === board.length) {
-        void activateBonusBottle();
         return;
       }
 
@@ -346,7 +345,6 @@ export default function MainGameScreen() {
       selectedIndex,
       state.hapticsEnabled,
       state.soundEnabled,
-      activateBonusBottle,
       triggerShake,
     ]
   );
@@ -697,7 +695,7 @@ export default function MainGameScreen() {
                     incomingPour={incomingPour}
                     shakeKey={shakeMap[idx] ?? 0}
                     hintRole={hintRole}
-                    disabled={Boolean(pourAnim) || won || pendingWin}
+                    disabled={isDashed || Boolean(pourAnim) || won || pendingWin}
                     onPress={handleTubePress}
                   />
                 );
