@@ -29,6 +29,7 @@
     },
     "plugins": [
       "expo-router",
+      "./plugins/withWorkManagerProguard",
       [
         "react-native-google-mobile-ads",
         {
