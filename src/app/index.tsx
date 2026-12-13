@@ -52,6 +52,7 @@ import {
 } from '../utils/haptics';
 import {
   playBottleCompleteSound,
+  playCoinSound,
   playGlassTapSound,
   playWaterPourSound,
   playWinFanfareSound,
@@ -317,9 +318,10 @@ export default function MainGameScreen() {
             { board: snapshot, mask: maskSnapshot, move: result.move },
           ]);
 
-          if (countCompletedTubes(nextBoard) > prevCompleted) {
+          const completedNow = countCompletedTubes(nextBoard);
+          if (completedNow > prevCompleted) {
             triggerTubeCompleteHaptic(state.hapticsEnabled);
-            playBottleCompleteSound(state.soundEnabled);
+            playBottleCompleteSound(state.soundEnabled, completedNow);
           }
 
           if (isBoardSolved(nextBoard)) {
@@ -452,8 +454,9 @@ export default function MainGameScreen() {
     if (earned) {
       setDoubledCoins(true);
       addCoins(0); // state stays synced until Continue commits 2x
+      playCoinSound(state.soundEnabled);
     }
-  }, [busyAd, doubledCoins, addCoins]);
+  }, [busyAd, doubledCoins, addCoins, state.soundEnabled]);
 
   // From level 3 the dashed bonus bottle placeholder is shown until it is used
   const showDashedSlot = spec.allowBonusBottle && !bonusActivated;

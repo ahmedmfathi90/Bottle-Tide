@@ -1,154 +1,65 @@
-import { Platform } from 'react-native';
+import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
 
-type AudioCtxLike = {
-  currentTime: number;
-  state: string;
-  resume: () => Promise<void>;
-  createOscillator: () => {
-    type: string;
-    frequency: { setValueAtTime: (v: number, t: number) => void; exponentialRampToValueAtTime: (v: number, t: number) => void };
-    connect: (node: unknown) => void;
-    start: (t?: number) => void;
-    stop: (t?: number) => void;
-  };
-  createGain: () => {
-    gain: { setValueAtTime: (v: number, t: number) => void; exponentialRampToValueAtTime: (v: number, t: number) => void };
-    connect: (node: unknown) => void;
-  };
-  destination: unknown;
-};
+const SOUNDS = {
+  tap: require('../../assets/sounds/tap.wav'),
+  pourShort: require('../../assets/sounds/pour-short.wav'),
+  pourLong: require('../../assets/sounds/pour-long.wav'),
+  cap1: require('../../assets/sounds/cap-1.wav'),
+  cap2: require('../../assets/sounds/cap-2.wav'),
+  cap3: require('../../assets/sounds/cap-3.wav'),
+  cap4: require('../../assets/sounds/cap-4.wav'),
+  cap5: require('../../assets/sounds/cap-5.wav'),
+  cap6: require('../../assets/sounds/cap-6.wav'),
+  win: require('../../assets/sounds/win.wav'),
+  coin: require('../../assets/sounds/coin.wav'),
+} as const;
 
-let sharedCtx: AudioCtxLike | null = null;
+type SoundName = keyof typeof SOUNDS;
 
-function getAudioContext(): AudioCtxLike | null {
-  if (Platform.OS !== 'web' || typeof window === 'undefined') return null;
-  if (!sharedCtx) {
-    const Ctor =
-      (window as unknown as { AudioContext?: new () => AudioCtxLike; webkitAudioContext?: new () => AudioCtxLike })
-        .AudioContext ??
-      (window as unknown as { webkitAudioContext?: new () => AudioCtxLike })
-        .webkitAudioContext;
-    if (!Ctor) return null;
-    try {
-      sharedCtx = new Ctor();
-    } catch {
-      return null;
+const CAP_SOUNDS: SoundName[] = ['cap1', 'cap2', 'cap3', 'cap4', 'cap5', 'cap6'];
+
+const players: Partial<Record<SoundName, AudioPlayer>> = {};
+
+function play(name: SoundName, enabled: boolean): void {
+  if (!enabled) return;
+  try {
+    let player = players[name];
+    if (!player) {
+      player = createAudioPlayer(SOUNDS[name]);
+      players[name] = player;
     }
+    void player.seekTo(0);
+    player.play();
+  } catch {
+    // Sound is optional; the game keeps going without it.
   }
-  if (sharedCtx.state === 'suspended') {
-    void sharedCtx.resume().catch(() => {});
-  }
-  return sharedCtx;
 }
 
 /** Soft glass clink when picking up a bottle */
 export function playGlassTapSound(enabled: boolean): void {
-  if (!enabled) return;
-  const ctx = getAudioContext();
-  if (!ctx) return;
-
-  const now = ctx.currentTime;
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = 'sine';
-  osc.frequency.setValueAtTime(980, now);
-  osc.frequency.exponentialRampToValueAtTime(1420, now + 0.06);
-
-  gain.gain.setValueAtTime(0.11, now);
-  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-
-  osc.connect(gain);
-  gain.connect(ctx.destination);
-  osc.start(now);
-  osc.stop(now + 0.095);
+  play('tap', enabled);
 }
 
 /** Bubbly pour sound */
 export function playWaterPourSound(enabled: boolean, units = 1): void {
-  if (!enabled) return;
-  const ctx = getAudioContext();
-  if (!ctx) return;
-
-  const now = ctx.currentTime;
-  const bubbles = Math.min(7, 3 + units * 2);
-
-  for (let i = 0; i < bubbles; i++) {
-    const t = now + i * 0.052;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    const baseFreq = 360 + i * 75 + (i % 2) * 35;
-    osc.frequency.setValueAtTime(baseFreq, t);
-    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.48, t + 0.065);
-
-    gain.gain.setValueAtTime(0.001, t);
-    gain.gain.exponentialRampToValueAtTime(0.09, t + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.075);
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(t);
-    osc.stop(t + 0.08);
-  }
+  play(units > 1 ? 'pourLong' : 'pourShort', enabled);
 }
 
-/** Cork pop and chime when a bottle is completed */
-export function playBottleCompleteSound(enabled: boolean): void {
-  if (!enabled) return;
-  const ctx = getAudioContext();
-  if (!ctx) return;
-
-  const now = ctx.currentTime;
-
-  // Cork pop
-  const pop = ctx.createOscillator();
-  const popGain = ctx.createGain();
-  pop.type = 'triangle';
-  pop.frequency.setValueAtTime(220, now);
-  pop.frequency.exponentialRampToValueAtTime(620, now + 0.055);
-  popGain.gain.setValueAtTime(0.18, now);
-  popGain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-  pop.connect(popGain);
-  popGain.connect(ctx.destination);
-  pop.start(now);
-  pop.stop(now + 0.075);
-
-  // Sparkling chord chime
-  const notes = [523.25, 659.25, 783.99, 1046.5];
-  notes.forEach((freq, idx) => {
-    const t = now + 0.05 + idx * 0.045;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(freq, t);
-    gain.gain.setValueAtTime(0.08, t);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(t);
-    osc.stop(t + 0.3);
-  });
+/**
+ * Cap closing on a finished bottle. `order` is how many bottles are now
+ * finished in the level; each one rings a little higher.
+ */
+export function playBottleCompleteSound(enabled: boolean, order = 1): void {
+  const index = Math.min(Math.max(order, 1), CAP_SOUNDS.length) - 1;
+  play(CAP_SOUNDS[index], enabled);
 }
 
-/** Win arpeggio */
+/** Coins added to the wallet */
+export function playCoinSound(enabled: boolean): void {
+  play('coin', enabled);
+}
+
+/** Confetti pop and fanfare when a level is won */
 export function playWinFanfareSound(enabled: boolean): void {
-  if (!enabled) return;
-  const ctx = getAudioContext();
-  if (!ctx) return;
-
-  const now = ctx.currentTime;
-  const melody = [523.25, 659.25, 783.99, 1046.5, 1318.5];
-  melody.forEach((freq, idx) => {
-    const t = now + idx * 0.075;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(freq, t);
-    gain.gain.setValueAtTime(0.11, t);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(t);
-    osc.stop(t + 0.38);
-  });
+  play('win', enabled);
 }

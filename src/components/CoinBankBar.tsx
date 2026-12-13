@@ -14,7 +14,7 @@ import { showRewardedAd } from '../services/ads';
 import { FONTS } from '../theme/fonts';
 import { UI } from '../theme/ui';
 import { triggerInvalidHaptic, triggerWinHaptic } from '../utils/haptics';
-import { playWinFanfareSound } from '../utils/sound';
+import { playCoinSound } from '../utils/sound';
 
 function formatCountdown(ms: number): string {
   const totalSec = Math.max(0, Math.ceil(ms / 1000));
@@ -41,7 +41,7 @@ export function CoinBankBar({ onNotice }: { onNotice: (msg: string) => void }) {
 
   const celebrate = () => {
     triggerWinHaptic(state.hapticsEnabled);
-    playWinFanfareSound(state.soundEnabled);
+    playCoinSound(state.soundEnabled);
   };
 
   const handleCollect = () => {

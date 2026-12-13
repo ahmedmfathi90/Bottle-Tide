@@ -25,7 +25,7 @@ import {
 import { FONTS } from '../theme/fonts';
 import { UI } from '../theme/ui';
 import { triggerSelectionHaptic, triggerWinHaptic } from '../utils/haptics';
-import { playGlassTapSound, playWinFanfareSound } from '../utils/sound';
+import { playGlassTapSound, playCoinSound } from '../utils/sound';
 
 const APP_VERSION = Constants.expoConfig?.version ?? '1.0.0';
 
@@ -235,7 +235,7 @@ export default function ProfileScreen() {
                           onPress={() => {
                             if (claimAchievement(ach)) {
                               triggerWinHaptic(state.hapticsEnabled);
-                              playWinFanfareSound(state.soundEnabled);
+                              playCoinSound(state.soundEnabled);
                             }
                           }}
                           style={styles.claimPill}
