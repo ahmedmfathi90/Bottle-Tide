@@ -1,8 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Alert,
+  Linking,
   Platform,
   Pressable,
   ScrollView,
@@ -14,7 +15,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { WallpaperBackground } from '../components/WallpaperBackground';
 import { useApp } from '../context/AppContext';
 import Constants from 'expo-constants';
+import { PRIVACY_POLICY_URL } from '../constants/links';
 import { ACHIEVEMENTS } from '../engine/catalog';
+import {
+  isPrivacyOptionsRequired,
+  onPrivacyOptionsChange,
+  showPrivacyOptions,
+} from '../services/ads';
 import { FONTS } from '../theme/fonts';
 import { UI } from '../theme/ui';
 import { triggerSelectionHaptic, triggerWinHaptic } from '../utils/haptics';
@@ -63,6 +70,9 @@ export default function ProfileScreen() {
     claimAchievement,
     deleteProgress,
   } = useApp();
+
+  const [privacyOptions, setPrivacyOptions] = useState(isPrivacyOptionsRequired);
+  useEffect(() => onPrivacyOptionsChange(setPrivacyOptions), []);
 
   const tasksDone = state.claimedAchievements.filter((id) =>
     ACHIEVEMENTS.some((a) => a.id === id)
@@ -258,6 +268,25 @@ export default function ProfileScreen() {
                 </View>
               );
             })}
+          </View>
+
+          <View style={styles.legalRow}>
+            <Pressable
+              onPress={() => Linking.openURL(PRIVACY_POLICY_URL)}
+              style={({ pressed }) => [styles.legalBtn, { opacity: pressed ? 0.7 : 1 }]}
+            >
+              <Ionicons name="shield-checkmark-outline" size={16} color={UI.textSoft} />
+              <Text style={styles.legalBtnText}>Privacy policy</Text>
+            </Pressable>
+            {privacyOptions && (
+              <Pressable
+                onPress={showPrivacyOptions}
+                style={({ pressed }) => [styles.legalBtn, { opacity: pressed ? 0.7 : 1 }]}
+              >
+                <Ionicons name="options-outline" size={16} color={UI.textSoft} />
+                <Text style={styles.legalBtnText}>Privacy options</Text>
+              </Pressable>
+            )}
           </View>
 
           <Pressable
@@ -524,6 +553,29 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.bold,
     minWidth: 42,
     textAlign: 'right',
+  },
+  legalRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: 10,
+    marginTop: 18,
+  },
+  legalBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: UI.borderSoft,
+    backgroundColor: UI.surface,
+  },
+  legalBtnText: {
+    color: UI.textSoft,
+    fontSize: 13,
+    fontFamily: FONTS.semiBold,
   },
   versionText: {
     color: UI.textMuted,

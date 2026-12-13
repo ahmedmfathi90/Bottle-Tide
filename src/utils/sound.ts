@@ -63,7 +63,7 @@ export function playGlassTapSound(enabled: boolean): void {
   osc.stop(now + 0.095);
 }
 
-/** ASMR bubbly rising liquid pour sound */
+/** Bubbly pour sound */
 export function playWaterPourSound(enabled: boolean, units = 1): void {
   if (!enabled) return;
   const ctx = getAudioContext();
@@ -92,7 +92,7 @@ export function playWaterPourSound(enabled: boolean, units = 1): void {
   }
 }
 
-/** Crisp cork pop + crystal harmonic chime when a bottle completes 4/4 */
+/** Cork pop and chime when a bottle is completed */
 export function playBottleCompleteSound(enabled: boolean): void {
   if (!enabled) return;
   const ctx = getAudioContext();
@@ -130,7 +130,7 @@ export function playBottleCompleteSound(enabled: boolean): void {
   });
 }
 
-/** Celebratory win arpeggio */
+/** Win arpeggio */
 export function playWinFanfareSound(enabled: boolean): void {
   if (!enabled) return;
   const ctx = getAudioContext();

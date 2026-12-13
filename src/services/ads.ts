@@ -63,21 +63,73 @@ export function onAdsInitialized(cb: () => void): () => void {
   };
 }
 
+let privacyOptionsRequired = false;
+const privacyListeners = new Set<(required: boolean) => void>();
+
+function setPrivacyOptionsRequired(required: boolean) {
+  privacyOptionsRequired = required;
+  privacyListeners.forEach((cb) => cb(required));
+}
+
+/** True when the player is in a region (EEA, UK, Switzerland) where they can change their ad choices. */
+export function isPrivacyOptionsRequired(): boolean {
+  return privacyOptionsRequired;
+}
+
+export function onPrivacyOptionsChange(cb: (required: boolean) => void): () => void {
+  privacyListeners.add(cb);
+  return () => {
+    privacyListeners.delete(cb);
+  };
+}
+
+async function startMobileAds(mod: AdsModule) {
+  if (initialized) return;
+  await mod.default().initialize();
+  initialized = true;
+  readyListeners.forEach((cb) => cb());
+  readyListeners.clear();
+}
+
+/**
+ * Asks for ad consent where the law requires it (Google UMP), then starts AdMob.
+ * Ads are only requested once consent allows it.
+ */
 export async function initializeAds(): Promise<void> {
   if (initialized || !isNativeAdsAvailable()) return;
+  const mod = loadAdsModule()!;
   try {
-    const mobileAds = loadAdsModule()!.default;
-    await mobileAds().initialize();
-    initialized = true;
-    readyListeners.forEach((cb) => cb());
-    readyListeners.clear();
+    await mod.AdsConsent.gatherConsent();
   } catch {
-    // Gracefully ignore when native module is unavailable
+    // The form could not be loaded (e.g. offline); a choice saved earlier still applies.
+  }
+  try {
+    const info = await mod.AdsConsent.getConsentInfo();
+    setPrivacyOptionsRequired(
+      info.privacyOptionsRequirementStatus === mod.AdsConsentPrivacyOptionsRequirementStatus.REQUIRED
+    );
+    if (info.canRequestAds) await startMobileAds(mod);
+  } catch {
+    // Ads stay off for this session.
+  }
+}
+
+/** Opens Google's privacy options form so the player can change their ad choices. */
+export async function showPrivacyOptions(): Promise<void> {
+  if (!isNativeAdsAvailable()) return;
+  const mod = loadAdsModule()!;
+  try {
+    await mod.AdsConsent.showPrivacyOptionsForm();
+    const info = await mod.AdsConsent.getConsentInfo();
+    if (info.canRequestAds) await startMobileAds(mod);
+  } catch {
+    // Form unavailable right now.
   }
 }
 
 export async function showRewardedAd(): Promise<boolean> {
-  if (!isNativeAdsAvailable()) {
+  // No ads available (web, Expo Go, or no ad consent): give the reward anyway.
+  if (!isNativeAdsAvailable() || !initialized) {
     return new Promise((resolve) => {
       setTimeout(() => resolve(true), 600);
     });
@@ -130,7 +182,7 @@ export async function maybeShowInterstitialAd(): Promise<void> {
   if (levelsSinceInterstitial < 3) return;
   levelsSinceInterstitial = 0;
 
-  if (!isNativeAdsAvailable()) return;
+  if (!isNativeAdsAvailable() || !initialized) return;
 
   try {
     const { InterstitialAd, AdEventType } = loadAdsModule()!;

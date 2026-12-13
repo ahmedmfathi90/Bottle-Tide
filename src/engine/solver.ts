@@ -10,7 +10,7 @@ import {
 
 /**
  * Canonical key for a board state (sorts tube strings so permutations of tubes
- * map to the exact same state, drastically pruning the search space).
+ * map to the same state, which prunes the search a lot).
  */
 function boardKey(board: Board): string {
   return board

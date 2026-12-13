@@ -232,13 +232,13 @@ export default function MainGameScreen() {
     (index: number) => {
       if (pourAnim || won || pendingWin) return;
 
-      // On Level 1 tutorial, only allow tapping the exact bottle the hand points at!
+      // Level 1 tutorial: only the bottle the hand points at can be tapped
       if (spec.level === 1) {
         const expectedIdx = selectedIndex === null ? 0 : 1;
         if (index !== expectedIdx) return;
       }
 
-      // Dashed bonus bottle placeholder tapped directly
+      // Tapped the dashed bonus bottle placeholder
       if (index === board.length) {
         void activateBonusBottle();
         return;
@@ -457,7 +457,7 @@ export default function MainGameScreen() {
     }
   }, [busyAd, doubledCoins, addCoins]);
 
-  // Display list includes the dashed bonus bottle placeholder from Level 3+ until activated!
+  // From level 3 the dashed bonus bottle placeholder is shown until it is used
   const showDashedSlot = spec.allowBonusBottle && !bonusActivated;
   const displayItems = useMemo(() => {
     const items = board.map((tube, idx) => ({ tube, idx, isDashed: false }));
@@ -530,14 +530,14 @@ export default function MainGameScreen() {
     );
     const drainDurationMs = getStreamDurationMs(pourAnim.count);
 
-    // Exact pouring lip anchor directly above target bottle center
+    // Pouring lip anchor above the target bottle center
     const targetPourX = dst.centerX;
     const targetPourY = dst.rimY - 6;
 
     const targetAnchorX = targetPourX - src.centerX;
     const targetAnchorY = targetPourY - src.bottleCenterY;
 
-    // Stream reaches smoothly from lip down to the target bottle's rising liquid surface
+    // Stream from the lip down to the target bottle's liquid surface
     const targetBottomY = dst.bottleTopY + bottleH - 7.5;
     const liquidSpan = bottleH - 56.5;
     const startFilledRatio = Math.min(1, pourAnim.targetStartCount / TUBE_CAPACITY);
@@ -583,7 +583,7 @@ export default function MainGameScreen() {
   return (
     <WallpaperBackground wallpaper={wallpaper}>
       <SafeAreaView style={styles.safeArea}>
-        {/* Top Bar: Menu | Coins Pill | Restart */}
+        {/* Top bar: menu, coins, restart */}
         <View style={styles.topBar}>
           <Pressable
             onPress={() => router.push('/profile')}
@@ -705,7 +705,7 @@ export default function MainGameScreen() {
             </View>
           ))}
 
-          {/* Animated Liquid Stream */}
+          {/* Pour stream */}
           {pourAnim && pourGeometry && (
             <PourStreamOverlay
               mouthX={pourGeometry.mouthX}
@@ -720,7 +720,7 @@ export default function MainGameScreen() {
             />
           )}
 
-          {/* Level 1 Custom Cartoon Gloved Pointing Hand with Tap Ripple */}
+          {/* Level 1 tutorial hand */}
           {handPos && (
             <TutorialHand
               x={handPos.centerX - 2}
@@ -794,7 +794,7 @@ export default function MainGameScreen() {
           </View>
         </View>
 
-        {/* AdMob Banner Slot */}
+        {/* Banner ad */}
         <AdBanner />
 
         {/* One-time shop introduction */}
@@ -828,7 +828,7 @@ export default function MainGameScreen() {
           </View>
         )}
 
-        {/* Victory Overlay */}
+        {/* Win screen */}
         <VictoryOverlay
           visible={won}
           level={spec.level}

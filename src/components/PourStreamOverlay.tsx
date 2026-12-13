@@ -19,8 +19,8 @@ export interface PourStreamProps {
 }
 
 /**
- * Crisp vertical liquid stream pouring directly from the tilted bottle's lower lip
- * straight down into the target bottle's rising liquid surface.
+ * Vertical liquid stream from the tilted bottle's lip down to the target
+ * bottle's liquid surface.
  */
 export const PourStreamOverlay: React.FC<PourStreamProps> = ({
   mouthX,

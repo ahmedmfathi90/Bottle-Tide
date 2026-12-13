@@ -18,11 +18,7 @@ interface TutorialHandProps {
   visible: boolean;
 }
 
-/**
- * Uses the user's exact transparent pointing hand asset:
- * glides directly to the next bottle with zero overshoot (smooth cubic timing),
- * with a tight, clean tap-press pulse right on the bottle.
- */
+/** Pointing hand for the tutorial: moves to the target bottle and taps it. */
 export const TutorialHand: React.FC<TutorialHandProps> = ({ x, y, visible }) => {
   const posX = useSharedValue(x);
   const posY = useSharedValue(y);
@@ -30,7 +26,7 @@ export const TutorialHand: React.FC<TutorialHandProps> = ({ x, y, visible }) => 
   const opacity = useSharedValue(visible ? 1 : 0);
 
   useEffect(() => {
-    // Direct smooth glide with ZERO spring overshoot/bounce-back!
+    // Plain timing, no spring overshoot
     posX.value = withTiming(x, {
       duration: 280,
       easing: Easing.out(Easing.cubic),

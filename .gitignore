@@ -39,3 +39,12 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# local tool files
+.claude/
+AGENTS.md
+CLAUDE.md
+
+# reference recordings
+*.mov
+*.mp4

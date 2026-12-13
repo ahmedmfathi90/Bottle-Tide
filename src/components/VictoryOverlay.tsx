@@ -68,11 +68,11 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
           <Text style={styles.coinCount}>{coins}</Text>
         </View>
 
-        {/* Confetti festival burst from sliced sprites */}
+        {/* Confetti */}
         <ConfettiFestival active={visible} />
 
         <Animated.View style={[styles.centerContent, { transform: [{ scale: scaleAnim }] }]}>
-          {/* Stacked gold coins emblem when level awards coins (Level 4+) */}
+          {/* Coin stack when the level awards coins (level 4+) */}
           {coinReward > 0 && (
             <View style={styles.coinStack}>
               <View style={styles.bigCoinBack} />

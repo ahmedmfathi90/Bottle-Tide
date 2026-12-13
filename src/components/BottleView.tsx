@@ -287,7 +287,7 @@ export const BottleView: React.FC<BottleViewProps> = ({
   const liquidH = geo.liquidBottom - geo.liquidTop;
   const layerH = liquidH / TUBE_CAPACITY;
 
-  // Reanimated shared values for 60fps transforms & cork/glow/sparkle celebration
+  // Shared values for the bottle transform and the cap/glow/sparkle effect
   const tx = useSharedValue(0);
   const ty = useSharedValue(0);
   const tilt = useSharedValue(0);
@@ -299,7 +299,7 @@ export const BottleView: React.FC<BottleViewProps> = ({
   const sparkleT = useSharedValue(0);
   const prevCompleted = useRef(completed);
 
-  // Synchronized 60fps SVG liquid physics state (identical on Web, iOS & Android)
+  // Liquid state driven by requestAnimationFrame
   const [liveTiltDeg, setLiveTiltDeg] = useState(0);
   const [liveDrain, setLiveDrain] = useState(0);
   const [liveFill, setLiveFill] = useState(0);
@@ -317,12 +317,12 @@ export const BottleView: React.FC<BottleViewProps> = ({
   const fpFlyMs = flyPour?.flyDurationMs ?? 0;
   const fpDrainMs = flyPour?.drainDurationMs ?? 0;
 
-  // 1) Bottle flight -> progressive pour tilt (lip locked to target mouth!) -> smooth return
+  // 1) Fly to the target, tilt while pouring (lip stays on the target mouth), then return
   useEffect(() => {
     let rafId = 0;
 
     if (hasFlyPour && !fpDraining) {
-      // Phase 1: Fly smoothly from resting/selected position to lip-anchored startTiltDeg
+      // Phase 1: fly from the resting/selected position to the start tilt
       const startDx = poseRef.current.dx;
       const startDy = poseRef.current.dy;
       const startAngle = poseRef.current.tiltDeg;
@@ -345,7 +345,7 @@ export const BottleView: React.FC<BottleViewProps> = ({
 
       const tick = () => {
         const p = Math.min(1, (Date.now() - startTime) / duration);
-        // Smooth cubic ease-in-out for natural arc & tilt
+        // Cubic ease-in-out
         const eased = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
         const curDx = startDx + (endOffset.dx - startDx) * eased;
         const curDy = startDy + (endOffset.dy - startDy) * eased;
@@ -367,7 +367,7 @@ export const BottleView: React.FC<BottleViewProps> = ({
     }
 
     if (hasFlyPour && fpDraining) {
-      // Phase 2: Tilt deeper from startTiltDeg -> endTiltDeg while keeping the lip PINNED on targetAnchor!
+      // Phase 2: tilt from startTiltDeg to endTiltDeg, keeping the lip on targetAnchor
       const startAngle = poseRef.current.tiltDeg;
       const endAngle = fpDir * fpEndTilt;
       const duration = fpDrainMs;
@@ -405,7 +405,7 @@ export const BottleView: React.FC<BottleViewProps> = ({
       return () => cancelAnimationFrame(rafId);
     }
 
-    // Phase 3: Return smoothly to resting slot (or selected lift)
+    // Phase 3: return to the resting slot (or selected lift)
     const startDx = poseRef.current.dx;
     const startDy = poseRef.current.dy;
     const startAngle = poseRef.current.tiltDeg;
@@ -470,7 +470,7 @@ export const BottleView: React.FC<BottleViewProps> = ({
     tilt,
   ]);
 
-  // 2) Smooth 60fps target bottle liquid fill
+  // 2) Target bottle fill animation
   useEffect(() => {
     if (!incomingPour) return;
     const duration = incomingPour.durationMs;
@@ -491,11 +491,8 @@ export const BottleView: React.FC<BottleViewProps> = ({
     };
   }, [incomingPour]);
 
-  // 3) Bottle-closing celebration:
-  //    - Aqua cap drops straight down onto the bottle neck
-  //    - Gentle seal cushion on bottle
-  //    - Radiant color-matched glow flashes bright around & inside bottle, then fades cleanly back to 0
-  //    - Rising 4-point star sparkles & glowing droplets burst upward inside the bottle and fade out
+  // 3) Completed bottle: the cap drops onto the neck, a color-matched glow flashes
+  //    and fades, and small sparkles rise inside the bottle
   useEffect(() => {
     if (completed && !prevCompleted.current) {
       corkY.value = -30;
@@ -568,7 +565,7 @@ export const BottleView: React.FC<BottleViewProps> = ({
     transform: [{ translateY: interpolate(sparkleT.value, [0, 1], [18, -28]) }],
   }));
 
-  // --- EXACT GRAVITY-LEVELED LIQUID LAYERS ---
+  // Liquid layers, kept level with gravity while the bottle tilts
   const isSourceDraining = Boolean(flyPour?.isDraining);
   const staticCount =
     isSourceDraining && flyPour
@@ -640,9 +637,9 @@ export const BottleView: React.FC<BottleViewProps> = ({
   const totalUnits = segments.reduce((sum, s) => sum + s.units, 0);
 
   // Determine total vertical pool height in counter-rotated (horizontal) coordinates:
-  // - Upright (tilt = 0): exact unit height (totalUnits * layerH), bottom at geo.liquidBottom
-  // - Tilted & pouring: top surface sits right at the pouring lip (vLip) while liquid remains,
-  //   and drains cleanly to 0 when the bottle empties completely!
+  // - Upright (tilt = 0): totalUnits * layerH, bottom at geo.liquidBottom
+  // - Tilted and pouring: the surface sits at the pouring lip (vLip) while liquid remains,
+  //   and drains to 0 when the bottle empties
   const uprightPoolH = totalUnits * layerH;
   const lipPoolH = Math.max(0, vMax - vLip);
   const tiltBlend = Math.min(1, Math.abs(liveTiltDeg) / 52);
@@ -651,11 +648,11 @@ export const BottleView: React.FC<BottleViewProps> = ({
   let effectivePoolH = uprightPoolH;
   if (isTilted && totalUnits > 0) {
     if (isSourceDraining && flyPour && staticCount === 0) {
-      // Bottle emptying completely: stay at the lip at start, thin smoothly to empty at the end
+      // Bottle empties completely: start at the lip and thin out to nothing
       const drainScale = Math.max(0, 1 - liveDrain);
       effectivePoolH = lipPoolH * Math.pow(drainScale, 0.72);
     } else {
-      // Blend smoothly from upright height to lip-level pool as the bottle tilts into pour angle
+      // Blend from the upright height to the lip level as the bottle tilts
       const targetTiltedH = Math.max(6, lipPoolH);
       effectivePoolH = uprightPoolH + (targetTiltedH - uprightPoolH) * smoothBlend;
     }
@@ -748,14 +745,14 @@ export const BottleView: React.FC<BottleViewProps> = ({
             ]}
           >
             <Svg width={geo.neckW + 10} height={22} viewBox={`0 0 ${geo.neckW + 10} 22`}>
-              {/* Lower tapered plug seating inside bottle neck */}
+              {/* Plug inside the neck */}
               <Path
                 d={`M 8 10 L ${geo.neckW + 2} 10 L ${geo.neckW} 20 L 10 20 Z`}
                 fill="#0F766E"
                 stroke="#134E4A"
                 strokeWidth={1.1}
               />
-              {/* Rounded glossy cap */}
+              {/* Cap */}
               <Rect
                 x={2}
                 y={2}
@@ -766,7 +763,7 @@ export const BottleView: React.FC<BottleViewProps> = ({
                 stroke="#0D9488"
                 strokeWidth={1.3}
               />
-              {/* Top bright highlight */}
+              {/* Cap highlight */}
               <Rect
                 x={7}
                 y={4}
@@ -829,7 +826,7 @@ export const BottleView: React.FC<BottleViewProps> = ({
             <Path d={geo.inner} fill="rgba(255, 255, 255, 0.04)" />
           )}
 
-          {/* Gravity-leveled horizontal liquid inside bottle clip path */}
+          {/* Liquid, clipped to the bottle */}
           {!isDashedBonus && (
             <G clipPath={`url(#${clipId})`}>
               <G rotation={-liveTiltDeg} originX={cx} originY={cy}>
@@ -905,7 +902,7 @@ export const BottleView: React.FC<BottleViewProps> = ({
             </G>
           )}
 
-          {/* Subtle glass highlight */}
+          {/* Glass highlight */}
           {!isDashedBonus && (
             <Rect
               x={geo.bodyL + 5}
@@ -929,7 +926,7 @@ export const BottleView: React.FC<BottleViewProps> = ({
             strokeLinejoin="round"
           />
 
-          {/* Narrow bottle lip rim */}
+          {/* Rim */}
           <Rect
             x={geo.neckL - 3}
             y={geo.neckTop - 3}

@@ -37,9 +37,7 @@ const TABS: { id: ShopTab; label: string; icon: keyof typeof Ionicons.glyphMap }
   { id: 'wallpaper', label: 'Scenes', icon: 'image' },
 ];
 
-// ---------------------------------------------------------------------------
 // Previews
-// ---------------------------------------------------------------------------
 
 const FLASK_W = 42;
 const FLASK_H = 104;
@@ -138,9 +136,7 @@ function ScenePreview({ item }: { item: WallpaperItem }) {
   );
 }
 
-// ---------------------------------------------------------------------------
 // Card + grid
-// ---------------------------------------------------------------------------
 
 interface CardProps {
   tag?: string;
@@ -249,9 +245,7 @@ function ShopSections({ entries, coins }: { entries: Entry[]; coins: number }) {
   );
 }
 
-// ---------------------------------------------------------------------------
 // Screen
-// ---------------------------------------------------------------------------
 
 export default function ShopScreen() {
   const {

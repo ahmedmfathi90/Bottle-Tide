@@ -3,8 +3,6 @@ import { FlaskId, PaletteId, WallpaperId } from '../engine/catalog';
 import { BANK_STARTING_STEPS, BANK_STEP_MS, BankState, todayKey } from '../engine/coinBank';
 
 const STORAGE_KEY = 'bottletide_save_v1';
-/** Save key used while the game was called AquaSort (test builds only) */
-const LEGACY_STORAGE_KEY = 'aquasort_save_v1';
 
 export interface PlayerStats {
   levelsCompleted: number;
@@ -77,10 +75,7 @@ export function createDefaultState(): SavedState {
 export async function loadSavedState(): Promise<SavedState> {
   const defaults = createDefaultState();
   try {
-    // Fall back to the pre-rename save so existing players keep their progress
-    const raw =
-      (await AsyncStorage.getItem(STORAGE_KEY)) ??
-      (await AsyncStorage.getItem(LEGACY_STORAGE_KEY));
+    const raw = await AsyncStorage.getItem(STORAGE_KEY);
     if (!raw) return defaults;
     const parsed = JSON.parse(raw) as Partial<SavedState>;
     return {
@@ -105,6 +100,6 @@ export async function saveState(state: SavedState): Promise<void> {
   try {
     await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
-    // Ignore storage errors gracefully
+    // Saving is best effort
   }
 }

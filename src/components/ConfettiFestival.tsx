@@ -50,7 +50,7 @@ interface ParticleSpec {
   durationMs: number;
 }
 
-/** Deterministic PRNG so burst composition is rich, balanced, and jitter-free */
+/** Seeded PRNG so every burst looks the same */
 function seeded(seed: number): number {
   const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
   return x - Math.floor(x);
@@ -88,7 +88,7 @@ const ConfettiParticle: React.FC<ParticleProps> = ({
 
   const animatedStyle = useAnimatedStyle(() => {
     const t = progress.value;
-    // Fast radial expansion with air drag (first ~45%), then gentle flutter & gravity drift
+    // Fast outward burst with drag (first ~45%), then flutter and fall
     const burstEase = 1 - Math.pow(1 - Math.min(1, t * 1.45), 3);
     const driftT = Math.max(0, (t - 0.18) / 0.82);
 
@@ -134,10 +134,7 @@ interface ConfettiFestivalProps {
   count?: number;
 }
 
-/**
- * Victory confetti burst
- * powered by the 16 sliced confetti sprites from the user's artwork.
- */
+/** Victory confetti burst using the 16 confetti sprites in assets/confetti. */
 export const ConfettiFestival: React.FC<ConfettiFestivalProps> = ({
   active,
   count = 56,
@@ -159,7 +156,7 @@ export const ConfettiFestival: React.FC<ConfettiFestivalProps> = ({
       const r5 = seeded(i * 7 + 5);
       const r6 = seeded(i * 7 + 6);
 
-      // Full 360° fan biased upward & wide horizontally horizontally
+      // Full circle, spread wider horizontally
       const angle = (i / count) * Math.PI * 2 + (r1 - 0.5) * 0.35;
       const power = 0.32 + r2 * 0.78;
       const burstX = Math.cos(angle) * spreadW * power * 1.15;
