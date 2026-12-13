@@ -2,6 +2,7 @@
   "expo": {
     "name": "Bottle Tide",
     "slug": "bottle-tide",
+    "owner": "ahmedzn20s-team",
     "scheme": "bottletide",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -35,6 +36,11 @@
           "iosAppId": "ca-app-pub-3940256099942544~1458002511"
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "1b4b4b6a-fead-4d19-b23c-4116fb78ef45"
+      }
+    }
   }
 }
